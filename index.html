@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chit_port</title>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <!-- EmailJS CDN for sending emails directly from the client side -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    /* Google Fonts & Box Sizing */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Base Styles with New Royal Background */
+    body {
+      color: #ededed;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      position: relative;
+      background: #0c1421;
+    }
+    
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(rgba(0, 171, 240, 0.08) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(0, 171, 240, 0.08) 1px, transparent 1px);
+        background-size: 50px 50px;
+        z-index: -1;
+        opacity: 0.5;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Header & Navigation */
+    .header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px 10%;
+      background: transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      transition: 0.5s;
+    }
+    .header.scrolled {
+      background: rgba(12, 20, 33, 0.9);
+      box-shadow: 0 2px 5px rgba(0, 171, 240, 0.2);
+    }
+    .logo {
+      font-size: 25px;
+      color: #ededed;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .logo:hover {
+      color: #00abf0;
+    }
+    .navbar a {
+      font-size: 18px;
+      color: #ededed;
+      text-decoration: none;
+      margin-left: 40px;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+    .navbar a:hover,
+    .navbar a.active {
+      color: #00abf0;
+    }
+
+    /* Mobile Hamburger Menu */
+    .menu-icon {
+      font-size: 25px;
+      cursor: pointer;
+      display: none; /* Hidden by default on desktop */
+      z-index: 101;
+    }
+    @media (max-width: 768px) {
+      .menu-icon {
+        display: block;
+      }
+      .navbar {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: rgba(12, 20, 33, 0.9);
+        box-shadow: 0 2px 5px rgba(0, 171, 240, 0.2);
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 0;
+        gap: 20px;
+        transition: 0.5s;
+        display: none;
+      }
+      .navbar.active {
+        display: flex;
+      }
+      .navbar a {
+        margin: 0;
+      }
+    }
+
+    /* Common Section Styles */
+    section {
+      padding: 80px 10%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .heading {
+      font-size: 45px;
+      font-weight: 700;
+      margin-bottom: 50px;
+      color: #ededed;
+    }
+    .heading span {
+      color: #00abf0;
+    }
+    
+    /* Home Section */
+    .home {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 100px;
+      padding-bottom: 80px;
+      text-align: left;
+    }
+    .home-content {
+      max-width: 550px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+    .home-img {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 400px;
+      height: 400px;
+      border: 4px solid #00abf0;
+      border-radius: 50%;
+      overflow: hidden;
+      margin-left: 50px;
+      box-shadow: 0 0 20px rgba(0, 171, 240, 0.5); /* Glowing effect */
+    }
+    .home-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .home-content h1 {
+      font-size: 60px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .home-content h3 {
+      font-size: 30px;
+      font-weight: 500;
+      color: #00abf0;
+      min-height: 40px;
+    }
+    
+    /* Animated Text */
+    .typing-text::after {
+        content: '|';
+        display: inline-block;
+        animation: blink 0.7s infinite;
+    }
+    
+    @keyframes blink {
+        50% {
+            opacity: 0;
+        }
+    }
+
+    .home-content p {
+      font-size: 16px;
+      margin: 20px 0 40px;
+    }
+    .home-content .btn-box {
+      display: flex;
+      justify-content: space-between;
+      width: 345px;
+      height: 50px;
+    }
+    .btn-box a {
+      display: inline-flex;
+      width: 150px;
+      height: 100%;
+      background: linear-gradient(45deg, #00abf0, #00a0e0);
+      border: 2px solid #00abf0;
+      border-radius: 8px;
+      color: #0c1421;
+      font-size: 18px;
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 1px;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      transition: 0.3s;
+      box-shadow: 0 0 10px rgba(0, 171, 240, 0.4);
+    }
+    .btn-box a:hover {
+      color: #00abf0;
+    }
+    .btn-box a:nth-child(2) {
+      background: transparent;
+      color: #00abf0;
+      box-shadow: none;
+    }
+    .btn-box a:nth-child(2):hover {
+      color: #0c1421;
+    }
+    .btn-box a:nth-child(2)::before {
+      background: #00abf0;
+    }
+    .btn-box a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 100%;
+      background: #0c1421;
+      z-index: -1;
+      transition: 0.3s;
+    }
+    .btn-box a:nth-child(2):hover::before {
+        background: #00abf0;
+    }
+    .btn-box a:hover::before {
+      width: 100%;
+    }
+
+    /* Social Icons (used in Home and Contact) */
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 40px;
+      width: fit-content;
+    }
+    .social-icons a {
+      position: relative;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: 2px solid #00abf0;
+      border-radius: 50%;
+      font-size: 20px;
+      color: #00abf0;
+      text-decoration: none;
+      z-index: 1;
+      overflow: hidden;
+      transition: 0.3s;
+    }
+    .social-icons a:hover {
+      color: #0c1421;
+    }
+    .social-icons a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 100%;
+      background: #00abf0;
+      z-index: -1;
+      transition: 0.3s;
+    }
+    .social-icons a:hover::before {
+      width: 100%;
+    }
+
+    /* Skills Section */
+    .skills-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      width: 100%;
+      max-width: 1200px;
+    }
+    .skill-card {
+      background: #1a2331; /* Slightly lighter dark background for card */
+      padding: 30px;
+      border-radius: 12px;
+      transition: 0.4s;
+      border: 2px solid transparent;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    .skill-card:hover {
+      border: 2px solid #00abf0;
+      transform: translateY(-10px);
+      box-shadow: 0 8px 15px rgba(0, 171, 240, 0.2);
+    }
+    .skill-card h4 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: #ededed;
+    }
+    .skill-card i {
+      font-size: 40px;
+      color: #00abf0;
+      margin-bottom: 15px;
+    }
+    .skill-card p {
+        color: #ccc;
+    }
+
+    /* Certifications Section */
+    .certifications-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      width: 100%;
+      max-width: 1200px;
+    }
+    .cert-card {
+      background: #1a2331;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: left;
+      border: 2px solid transparent;
+      transition: 0.4s;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    .cert-card:hover {
+      border: 2px solid #00abf0;
+      transform: translateY(-10px);
+      box-shadow: 0 8px 15px rgba(0, 171, 240, 0.2);
+    }
+    .cert-card h4 {
+      font-size: 20px;
+      margin-bottom: 10px;
+      color: #00abf0;
+    }
+    .cert-card p {
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    /* Projects Section */
+    .projects-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 40px;
+      width: 100%;
+      max-width: 1200px;
+    }
+    .project-card {
+      background: #1a2331;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: 0.4s;
+      border: 2px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    .project-card:hover {
+      border: 2px solid #00abf0;
+      transform: translateY(-10px);
+      box-shadow: 0 8px 15px rgba(0, 171, 240, 0.2);
+    }
+    .project-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .project-card-content {
+      padding: 20px;
+    }
+    .project-card h4 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: #00abf0;
+    }
+    .project-card p {
+      font-size: 14px;
+      color: #ccc;
+    }
+    
+    /* Contact Section */
+    .contact-form {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .contact-form form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .contact-form .input-box {
+      display: flex;
+      gap: 20px;
+    }
+    .contact-form .input-box input {
+      width: 100%;
+    }
+    .contact-form input, .contact-form textarea {
+      background: #1a2331;
+      border: 2px solid #00abf0;
+      padding: 15px;
+      border-radius: 8px;
+      color: #ededed;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+    .contact-form input:focus, .contact-form textarea:focus {
+        outline: none;
+        border-color: #ededed;
+    }
+    .contact-form input::placeholder, .contact-form textarea::placeholder {
+      color: #ccc;
+    }
+    .contact-form textarea {
+      resize: none;
+    }
+    .contact-form .btn-submit {
+      background: #00abf0;
+      border: none;
+      color: #0c1421;
+      padding: 15px 30px;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .contact-form .btn-submit:hover {
+      background: #00a0e0;
+      transform: translateY(-2px);
+    }
+    
+    /* Custom Message Box */
+    .message-box {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: #00abf0;
+      color: #0c1421;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      z-index: 101;
+      display: none;
+      transition: opacity 0.3s ease-in-out;
+      opacity: 0;
+    }
+    .message-box.show {
+      display: block;
+      opacity: 1;
+    }
+    
+    /* Scroll to Top Button */
+    .scroll-to-top-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #00abf0;
+      color: #0c1421;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 99;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
+      transform: translateY(100px);
+    }
+    .scroll-to-top-btn.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .scroll-to-top-btn:hover {
+      background: #fff;
+    }
+    
+    /* Footer */
+    .footer {
+      background: #1a2331;
+      padding: 60px 10%;
+      color: #ededed;
+      text-align: left;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      gap: 30px;
+    }
+
+    .footer-col {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .footer-col h4 {
+      font-size: 20px;
+      color: #00abf0;
+      margin-bottom: 25px;
+      text-transform: capitalize;
+      position: relative;
+    }
+
+    .footer-col h4::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -10px;
+      background-color: #fff;
+      height: 2px;
+      box-sizing: border-box;
+      width: 50px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col ul li:not(:last-child) {
+      margin-bottom: 10px;
+    }
+
+    .footer-col ul li a {
+      font-size: 16px;
+      text-transform: capitalize;
+      color: #ccc;
+      text-decoration: none;
+      font-weight: 300;
+      display: block;
+      transition: all 0.3s ease;
+    }
+
+    .footer-col ul li a:hover {
+      color: #00abf0;
+      padding-left: 8px;
+    }
+
+    .footer .social-icons {
+        margin-top: 25px;
+        justify-content: flex-start;
+    }
+
+    .footer-bottom {
+        width: 100%;
+        text-align: center;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 20px;
+    }
+
+    /* Modal for Certifications */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease-in-out;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: #1a2331;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 90%;
+      width: auto;
+      text-align: center;
+      position: relative;
+      transform: translateY(20px);
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .modal-overlay.show .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-content .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 30px;
+      cursor: pointer;
+      color: #00abf0;
+    }
+    
+    .modal-content img {
+      width: auto;
+      max-height: 80vh;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    
+    /* CV Modal */
+    #cvModal .modal-content {
+      width: 90%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    #cvModal img {
+        width: 100%;
+        height: auto;
+    }
+    
+    /* Project Modal */
+    #projectModal .modal-content {
+      width: 90%;
+      max-width: 900px;
+      height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #projectModal iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Media Queries for Mobile Responsiveness */
+    @media (max-width: 768px) {
+      .home {
+        flex-direction: column; /* Stack content vertically */
+        text-align: center;
+        padding: 80px 5%; /* Adjust section padding for mobile */
+      }
+      .home-content {
+        margin-top: 50px;
+        align-items: center;
+      }
+      .home-content h1 {
+        font-size: 45px; /* Smaller font size for better fit */
+      }
+      .home-content h3 {
+        font-size: 25px; /* Smaller font size for better fit */
+      }
+      .home-content .btn-box {
+        flex-direction: column; /* Stack buttons vertically */
+        width: 100%;
+        height: auto;
+        gap: 15px;
+      }
+      .btn-box a {
+        width: 100%;
+      }
+      .social-icons {
+        margin-top: 20px;
+      }
+      section {
+        padding: 50px 5%; /* Reduce padding on all sections */
+      }
+      .heading {
+        font-size: 35px; /* Smaller heading size */
+        margin-bottom: 30px;
+      }
+      .contact-form .input-box {
+        flex-direction: column; /* Stack form inputs vertically */
+        gap: 15px;
+      }
+
+      .home-img {
+          width: 150px;
+          height: 150px;
+          margin-left: 0;
+          margin-bottom: 20px;
+      }
+
+      .footer {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-col h4::before {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Section -->
+  <header class="header" id="header">
+    <a href="#home" class="logo">Chit_Port</a>
+    <i class='bx bx-menu menu-icon'></i>
+    <nav class="navbar">
+      <a href="#home" class="nav-link">Home</a>
+      <a href="#skills" class="nav-link">Skills</a>
+      <a href="#certifications" class="nav-link">Certificates</a>
+      <a href="#projects" class="nav-link">Projects</a>
+      <a href="#contact" class="nav-link">Contact me</a>
+    </nav>
+  </header>
+
+  <!-- Home Section -->
+  <section class="home" id="home">
+    <div class="home-content">
+      <h1>Hi, I'm Sourav Jha</h1>
+      <h3><span class="typing-text"></span></h3>
+      <p>
+        I'm a passionate Full Stack Web Developer, creative problem-solver, and tech enthusiast.
+        <br><br>
+        I love building digital experiences that combine clean design with smart functionality. From developing interactive web applications to crafting innovative projects, my journey is driven by curiosity and the urge to create something impactful.
+        <br><br>
+        Beyond coding, I’m also a writer and music composer, bringing creativity into every aspect of my work. I believe in blending technology with imagination to build solutions that inspire and connect people.
+        <br><br>
+        🚀 Always learning, always experimenting, and always ready to push boundaries.
+      </p>
+      <div class="btn-box">
+        <a href="#" class="btn-link" id="hireMeBtn">Hire Me</a>
+        <a href="#contact" class="btn-link">Let's Talk</a>
+      </div>
+      <div class="social-icons">
+        <a href="https://github.com/Chittu0104" target="_blank"><i class='bx bxl-github'></i></a>
+        <a href="https://www.linkedin.com/in/sourav-jha-4b9720331?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank"><i class='bx bxl-linkedin'></i></a>
+        <a href="https://www.instagram.com/_real_sourav_jha_?igsh=MXZiNDc2aThpbmUw" target="_blank"><i class='bx bxl-instagram'></i></a>
+        <a href="https://x.com/sourav_jha73667?t=rtGjcxqeo-vpltx8YXKf8g&s=09" target="_blank"><i class='bx bxl-twitter'></i></a>
+      </div>
+    </div>
+    <div class="home-img">
+        <!-- Yahan aap apni photo ka link daal sakte hain -->
+        <img src="/main.png" alt="Your Photo">
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills">
+    <h2 class="heading">My <span>Skills</span></h2>
+    <div class="skills-container">
+      <!-- Technical Skills -->
+      <div class="skill-card">
+        <i class='bx bxl-html5'></i>
+        <h4>HTML5 & CSS3</h4>
+        <p>Building responsive and scalable websites using modern web standards.</p>
+      </div>
+      <div class="skill-card">
+        <i class='bx bxl-javascript'></i>
+        <h4>JavaScript</h4>
+        <p>Creating dynamic and interactive web experiences for users.</p>
+      </div>
+      <div class="skill-card">
+        <i class='bx bxl-react'></i>
+        <h4>React.js</h4>
+        <p>Developing robust and efficient single-page applications.</p>
+      </div>
+      <div class="skill-card">
+        <i class='bx bxl-nodejs'></i>
+        <h4>Node.js</h4>
+        <p>Building powerful and scalable backend services with JavaScript.</p>
+      </div>
+      <div class="skill-card">
+        <i class='bx bxl-python'></i>
+        <h4>Python</h4>
+        <p>Crafting intelligent scripts and automating complex tasks.</p>
+      </div>
+      <div class="skill-card">
+        <i class='bx bxl-git'></i>
+        <h4>Git & GitHub</h4>
+        <p>Collaborating effectively with version control for clean code.</p>
+      </div>
+      <!-- Soft Skills -->
+      <div class="skill-card">
+          <i class='bx bx-group'></i>
+          <h4>Teamwork</h4>
+          <p>Collaborating to solve complex problems and deliver results.</p>
+      </div>
+      <div class="skill-card">
+          <i class='bx bx-brain'></i>
+          <h4>Problem-Solving</h4>
+          <p>Analyzing issues and creating effective, innovative solutions.</p>
+      </div>
+      <div class="skill-card">
+          <i class='bx bx-message-dots'></i>
+          <h4>Communication</h4>
+          <p>Articulating complex ideas clearly and effectively to teams.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Certifications Section -->
+  <section id="certifications">
+    <h2 class="heading">My <span>Certifications</span></h2>
+    <div class="certifications-container">
+      <!-- 11 Placeholder Certification Cards -->
+      <div class="cert-card" data-title="Responsive Web Design" data-image="/certificate/cert_photo/resposive website.png" data-description="Gained expertise in building websites that adapt beautifully to any device, from desktops to mobile phones.">
+        <h4>Responsive Web Design</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="Full Stack Development" data-image="/certificate/cert_photo/full stack development.png" data-description="Mastered both front-end and back-end technologies to build complete and robust web applications from scratch.">
+        <h4>Full Stack Development</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="Introduction of Full Stack Development" data-image="/certificate/cert_photo/full stack.jpg" data-description="Learned the fundamental concepts and tools required to build web applications, spanning both front-end and back-end development.">
+        <h4>Introduction of Full Stack Development</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="Java Framework" data-image="/certificate/cert_photo/java framework.jpg" data-description="Acquired skills in using popular Java frameworks to build powerful and scalable enterprise-level applications.">
+        <h4>Java Framework</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="Node. JS" data-image="/certificate/cert_photo/node js_page.jpg" data-description="Became proficient in using Node.js to create efficient, server-side applications and APIs.">
+        <h4>Node. JS</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="Prompt Engineering" data-image="/certificate/cert_photo/prompt.jpg" data-description="Developed a deep understanding of crafting effective prompts to guide AI models for specific tasks.">
+        <h4>Prompt Engineering</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="Python" data-image="/certificate/cert_photo/python.png" data-description="Gained expertise in Python for scripting, data analysis, and developing various applications.">
+        <h4>Python</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="React for Beginner" data-image="/certificate/cert_photo/react_page.jpg" data-description="Learned the fundamentals of React to build dynamic and interactive user interfaces for web applications.">
+        <h4>React for Beginner</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="Backend Learning" data-image="/certificate/cert_photo/backend.jpg" data-description="Focused on mastering server-side logic and database management to build robust and scalable back-end systems.">
+        <h4>Backend Learning</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="React.JS" data-image="/certificate/cert_photo/react js.jpg" data-description="Honed skills in advanced React concepts to develop powerful and state-of-the-art web applications.">
+        <h4>React.JS</h4>
+        <p></p>
+      </div>
+      <div class="cert-card" data-title="AWS Hackathon" data-image="/aws.png" data-description="Showcased ability to build and deploy cloud-native solutions using a range of AWS services in a fast-paced environment.">
+        <h4>AWS Hackathon</h4>
+        <p></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects">
+    <h2 class="heading">My <span>Projects</span></h2>
+    <div class="projects-container">
+      <!-- 4 Placeholder Project Cards -->
+      <div class="project-card" data-url="https://adorable-caramel-33ba2c.netlify.app/">
+        <img src="https://placehold.co/400x200/00abf0/0c1421?text=Project+1" alt="Project 1">
+        <div class="project-card-content">
+          <h4>c.ai</h4>
+          <p>Creating an intelligent chatbot for personalized conversations and assistance.</p>
+        </div>
+      </div>
+      <div class="project-card" data-url="https://thecreativeerror.netlify.app/">
+        <img src="https://placehold.co/400x200/00abf0/0c1421?text=Project+2" alt="Project 2">
+        <div class="project-card-content">
+          <h4>The Creative Error</h4>
+          <p>A website to showcase creative work and design, blending art and code.</p>
+        </div>
+      </div>
+      <div class="project-card" data-url="/Spotify-main">
+        <img src="https://placehold.co/400x200/00abf0/0c1421?text=Project+3" alt="Project 3">
+        <div class="project-card-content">
+          <h4>Chitt_spot</h4>
+          <p>Developing a local social platform for sharing ideas and connecting communities.</p>
+        </div>
+      </div>
+      <div class="project-card" data-url="/Sourav-Weather">
+        <img src="https://placehold.co/400x200/00abf0/0c1421?text=Project+4" alt="Project 4">
+        <div class="project-card-content">
+          <h4>Chitt_weather</h4>
+          <p>Building a weather application that provides real-time updates and forecasts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact">
+    <h2 class="heading">Contact <span>Me</span></h2>
+    <div class="contact-form">
+      <form id="contactForm">
+        <div class="input-box">
+          <input type="text" id="name" name="from_name" placeholder="Full Name" required>
+          <input type="email" id="email" name="from_email" placeholder="Email Address" required>
+        </div>
+        <textarea id="message" name="message" cols="30" rows="10" placeholder="Your Message" required></textarea>
+        <button type="submit" class="btn-submit">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Custom Message Box (for form submission) -->
+  <div class="message-box" id="messageBox">
+    <p id="messageText"></p>
+  </div>
+  
+  <!-- Scroll to Top Button -->
+  <a href="#home" class="scroll-to-top-btn" id="scrollToTopBtn">
+    <i class='bx bxs-up-arrow-alt'></i>
+  </a>
+  
+  <!-- Footer Section -->
+  <footer class="footer">
+    <div class="footer-col">
+        <h4>Chit_Port</h4>
+        <p>A professional web developer portfolio showcasing skills, certifications, and projects.</p>
+    </div>
+    <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#certifications">Certificates</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#contact">Contact me</a></li>
+        </ul>
+    </div>
+    <div class="footer-col">
+        <h4>Follow Me</h4>
+        <div class="social-icons">
+            <a href="https://github.com/Chittu0104" target="_blank"><i class='bx bxl-github'></i></a>
+            <a href="https://www.linkedin.com/in/sourav-jha-4b9720331?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank"><i class='bx bxl-linkedin'></i></a>
+            <a href="https://www.instagram.com/_real_sourav_jha_?igsh=MXZiNDc2aThpbmUw" target="_blank"><i class='bx bxl-instagram'></i></a>
+            <a href="https://x.com/sourav_jha73667?t=rtGjcxqeo-vpltx8YXKf8g&s=09" target="_blank"><i class='bx bxl-twitter'></i></a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2024 Chit_Port. All Rights Reserved.</p>
+    </div>
+  </footer>
+  
+  <!-- Certification Modal -->
+  <div class="modal-overlay" id="certificateModal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <img src="" alt="Certificate Image Placeholder" id="modalImage">
+      <h4 id="modalTitle">Certificate Title</h4>
+      <p id="modalDescription">Certificate description will go here.</p>
+    </div>
+  </div>
+
+  <!-- CV Modal (Now for an image) -->
+  <div class="modal-overlay" id="cvModal">
+      <div class="modal-content">
+          <span class="close-btn">&times;</span>
+          <img id="cvImage" src="" alt="Your CV Image">
+      </div>
+  </div>
+
+  <!-- Project Modal -->
+  <div class="modal-overlay" id="projectModal">
+      <div class="modal-content">
+          <span class="close-btn">&times;</span>
+          <iframe id="projectFrame" src=""></iframe>
+      </div>
+  </div>
+
+  <script>
+    // Smooth Scroll & Header Shrink
+    const navLinks = document.querySelectorAll('.nav-link');
+    const header = document.getElementById('header');
+    
+    // Add scroll event listener to change header background
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // Add click event listener to each nav link for smooth scroll
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = e.currentTarget.getAttribute('href');
+        const targetSection = document.querySelector(targetId);
+        if (targetSection) {
+          window.scrollTo({
+            top: targetSection.offsetTop,
+            behavior: 'smooth'
+          });
+        }
+        // Close the menu on mobile after a link is clicked
+        if (navbar.classList.contains('active')) {
+          navbar.classList.remove('active');
+        }
+      });
+    });
+
+    // Mobile menu toggle
+    const menuIcon = document.querySelector('.menu-icon');
+    const navbar = document.querySelector('.navbar');
+
+    menuIcon.addEventListener('click', () => {
+      navbar.classList.toggle('active');
+    });
+
+    // Custom Message Box (for form submission)
+    const contactForm = document.getElementById('contactForm');
+    const messageBox = document.getElementById('messageBox');
+    const messageText = document.getElementById('messageText');
+
+    function showMessage(message) {
+      messageText.textContent = message;
+      messageBox.classList.add('show');
+      setTimeout(() => {
+        messageBox.classList.remove('show');
+      }, 3000);
+    }
+    
+    // Initialize EmailJS with your public key
+    (function(){
+      emailjs.init({
+        publicKey: "eLYFuvGRRAiuZiEYq",
+      });
+    })();
+    
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      // Replace 'YOUR_SERVICE_ID' and 'YOUR_TEMPLATE_ID' with your actual IDs
+      emailjs.sendForm('service_c41o7xf', 'template_aczkj7r', contactForm)
+        .then(() => {
+          showMessage('Thank you! Your message has been sent successfully.');
+          contactForm.reset();
+        }, (error) => {
+          showMessage('Oops! Something went wrong. Please try again later.');
+          console.error('Email sending failed:', error);
+        });
+    });
+
+    // Scroll to Top Button functionality
+    const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+    
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) { // Show button after scrolling 300px
+        scrollToTopBtn.classList.add('show');
+      } else {
+        scrollToTopBtn.classList.remove('show');
+      }
+    });
+    
+    scrollToTopBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+
+    // Certification Modal Functionality
+    const certCards = document.querySelectorAll('.cert-card');
+    const modal = document.getElementById('certificateModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDescription = document.getElementById('modalDescription');
+    const modalImage = document.getElementById('modalImage');
+    const closeBtn = document.querySelector('#certificateModal .close-btn');
+
+    certCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const title = card.getAttribute('data-title') || 'Certificate Title';
+        const imageSrc = card.getAttribute('data-image') || 'https://placehold.co/500x300/00abf0/0c1421?text=Certificate+Image';
+        const description = card.getAttribute('data-description') || 'Certificate description will go here.';
+        
+        modalTitle.textContent = title;
+        modalDescription.textContent = description;
+        modalDescription.style.display = 'block'; // Make sure the description is visible
+        modalImage.src = imageSrc;
+
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    // Close modal when clicking the close button or the overlay
+    closeBtn.addEventListener('click', () => {
+      modal.classList.remove('show');
+      document.body.style.overflow = 'auto';
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('show');
+        document.body.style.overflow = 'auto';
+      }
+    });
+
+    // CV Modal (as an Image) Functionality
+    const hireMeBtn = document.getElementById('hireMeBtn');
+    const cvModal = document.getElementById('cvModal');
+    const cvImage = document.getElementById('cvImage');
+    const cvCloseBtn = document.querySelector('#cvModal .close-btn');
+
+    hireMeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        // Yahan aap apne CV ki photo ka direct link daal sakte hain.
+        cvImage.src = "/certificate/cert_photo/cv.png";
+        cvModal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    });
+
+    // Close CV modal
+    cvCloseBtn.addEventListener('click', () => {
+        cvModal.classList.remove('show');
+        cvImage.src = ""; // Clear the image src
+        document.body.style.overflow = 'auto';
+    });
+
+    cvModal.addEventListener('click', (e) => {
+        if (e.target === cvModal) {
+            cvModal.classList.remove('show');
+            cvImage.src = ""; // Clear the image src
+            document.body.style.overflow = 'auto';
+        }
+    });
+    
+    // Animated Text Functionality
+    const typedTextSpan = document.querySelector('.typing-text');
+    const phrases = ["Full Stack Web Developer"];
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+
+    function typeWriter() {
+      const fullPhrase = phrases[phraseIndex];
+      
+      if (!isDeleting) {
+        typedTextSpan.textContent = fullPhrase.substring(0, charIndex + 1);
+        charIndex++;
+
+        if (charIndex > fullPhrase.length) { 
+          isDeleting = true;
+          setTimeout(typeWriter, 5000); // Hold for 5 seconds
+        } else {
+          setTimeout(typeWriter, 100); // Typing speed
+        }
+      } else {
+        typedTextSpan.textContent = fullPhrase.substring(0, charIndex);
+        charIndex--;
+
+        if (charIndex < 0) {
+          isDeleting = false;
+          phraseIndex = (phraseIndex + 1) % phrases.length;
+          charIndex = 0;
+          setTimeout(typeWriter, 500); // Delay before starting next phrase
+        } else {
+          setTimeout(typeWriter, 50); // Deleting speed
+        }
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      typeWriter();
+    });
+
+    // Project Modal Functionality
+    const projectCards = document.querySelectorAll('.project-card');
+    const projectModal = document.getElementById('projectModal');
+    const projectFrame = document.getElementById('projectFrame');
+    const projectCloseBtn = document.querySelector('#projectModal .close-btn');
+
+    projectCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const projectUrl = card.getAttribute('data-url');
+            if (projectUrl) {
+                projectFrame.src = projectUrl;
+                projectModal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        });
+    });
+
+    projectCloseBtn.addEventListener('click', () => {
+        projectModal.classList.remove('show');
+        projectFrame.src = "";
+        document.body.style.overflow = 'auto';
+    });
+
+    projectModal.addEventListener('click', (e) => {
+        if (e.target === projectModal) {
+            projectModal.classList.remove('show');
+            projectFrame.src = "";
+            document.body.style.overflow = 'auto';
+        }
+    });
+  </script>
+</body>
+</html>
